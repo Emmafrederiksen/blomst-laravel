@@ -20,21 +20,19 @@ export default function ShopPage() {
     const [activeSort, setActiveSort] = useState("price-asc")
 
     // BEREGNING 1 — filtrer produkter efter aktiv kategori
-    // activeCategory er null → vis alle
-    // activeCategory er et ID → filtrer med .filter() og .some()
+    // Laravel bruger category_id direkte — ikke et categories array
     const filteredProducts = activeCategory
-        ? allProducts.filter(p => p.categories.some(c => c.id === activeCategory))
+        ? allProducts.filter(p => p.category_id === activeCategory)
         : allProducts
 
     // BEREGNING 2 — sortér de filtrerede produkter
-    // [...filteredProducts] laver en kopi så vi ikke ændrer originalen
-    // .sort() sammenligner to produkter ad gangen og bestemmer rækkefølgen
     const sortedProducts = [...filteredProducts].sort((a, b) => {
         if (activeSort === "price-asc") {
-            return Number(a.prices.price) - Number(b.prices.price)
+            // Laravel sender prisen direkte i kr. – ikke i øre som WooCommerce
+            return Number(a.price) - Number(b.price)
         }
         if (activeSort === "price-desc") {
-            return Number(b.prices.price) - Number(a.prices.price)
+            return Number(b.price) - Number(a.price)
         }
         return 0
     })
